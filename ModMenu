@@ -1,0 +1,116 @@
+-- UI Setup
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "TheBaconGood222_Menu"
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 260, 0, 290)
+frame.Position = UDim2.new(0.05, 0, 0.3, 0)
+frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+frame.Active = true
+frame.Draggable = true
+
+-- Title
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 30)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "TheBaconGood222 Mod Menu"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 18
+
+-- Button maker
+local function createButton(text, order)
+	local btn = Instance.new("TextButton", frame)
+	btn.Size = UDim2.new(1, -20, 0, 40)
+	btn.Position = UDim2.new(0, 10, 0, 35 + (order - 1) * 45)
+	btn.Text = text
+	btn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	btn.TextColor3 = Color3.fromRGB(0, 0, 0)
+	btn.Font = Enum.Font.SourceSansBold
+	btn.TextSize = 18
+	btn.AutoButtonColor = true
+	return btn
+end
+
+-- SkyBlox Button
+local skyOn = false
+local skyButton = createButton("SkyBlox: OFF", 1)
+skyButton.MouseButton1Click:Connect(function()
+	skyOn = not skyOn
+	local id = "99246239957574"
+	if skyOn then
+		local sky = Instance.new("Sky", game.Lighting)
+		sky.Name = "SkyBlox"
+		sky.SkyboxBk = "http://www.roblox.com/asset/?id=" .. id
+		sky.SkyboxDn = "http://www.roblox.com/asset/?id=" .. id
+		sky.SkyboxFt = "http://www.roblox.com/asset/?id=" .. id
+		sky.SkyboxLf = "http://www.roblox.com/asset/?id=" .. id
+		sky.SkyboxRt = "http://www.roblox.com/asset/?id=" .. id
+		sky.SkyboxUp = "http://www.roblox.com/asset/?id=" .. id
+		skyButton.Text = "SkyBlox: ON"
+	else
+		if game.Lighting:FindFirstChild("SkyBlox") then
+			game.Lighting.SkyBlox:Destroy()
+		end
+		skyButton.Text = "SkyBlox: OFF"
+	end
+end)
+
+-- Decal Spam Button
+local spamOn = false
+local spamButton = createButton("Decal Spam: OFF", 2)
+spamButton.MouseButton1Click:Connect(function()
+	spamOn = not spamOn
+	local id = "99246239957574"
+	if spamOn then
+		for _, obj in pairs(workspace:GetDescendants()) do
+			if obj:IsA("Part") then
+				local sides = {"Top", "Bottom", "Front", "Back", "Left", "Right"}
+				for _, side in pairs(sides) do
+					local decal = Instance.new("Decal", obj)
+					decal.Face = Enum.NormalId[side]
+					decal.Texture = "http://www.roblox.com/asset/?id=" .. id
+				end
+			end
+		end
+		spamButton.Text = "Decal Spam: ON"
+	else
+		for _, obj in pairs(workspace:GetDescendants()) do
+			if obj:IsA("Decal") and obj.Texture:find(id) then
+				obj:Destroy()
+			end
+		end
+		spamButton.Text = "Decal Spam: OFF"
+	end
+end)
+
+-- Infinite Jump
+local infJump = false
+local infButton = createButton("Infinite Jump: OFF", 3)
+infButton.MouseButton1Click:Connect(function()
+	infJump = not infJump
+	infButton.Text = "Infinite Jump: " .. (infJump and "ON" or "OFF")
+end)
+
+game:GetService("UserInputService").JumpRequest:Connect(function()
+	if infJump then
+		local human = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if human then
+			human:ChangeState(Enum.HumanoidStateType.Jumping)
+		end
+	end
+end)
+
+-- Speed Button
+local speedOn = false
+local speedButton = createButton("Speed 100: OFF", 4)
+speedButton.MouseButton1Click:Connect(function()
+	speedOn = not speedOn
+	local char = player.Character
+	if char and char:FindFirstChildOfClass("Humanoid") then
+		char:FindFirstChildOfClass("Humanoid").WalkSpeed = speedOn and 100 or 16
+		speedButton.Text = "Speed 100: " .. (speedOn and "ON" or "OFF")
+	end
+end)
